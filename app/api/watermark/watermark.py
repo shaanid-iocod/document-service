@@ -2,7 +2,7 @@ from fastapi import APIRouter, File, Form, Header, UploadFile
 from fastapi.responses import Response
 from app.services.watermark.watermark_service import WatermarkService
 
-router = APIRouter(prefix="/api/v1/crm", tags=["Watermark"])
+router = APIRouter(prefix="/crm", tags=["Watermark"])
 
 @router.post("/watermark")
 async def apply_watermark(
