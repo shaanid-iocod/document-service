@@ -1,5 +1,8 @@
 import fitz
 
+# Suppress harmless MuPDF syntax and parser warnings (e.g. from DomPDF outputs) in logs
+fitz.TOOLS.mupdf_display_errors(False)
+
 class WatermarkService:
 
     @staticmethod
@@ -29,28 +32,30 @@ class WatermarkService:
                     "PDF contains no pages."
                 )
 
-            for page in document:
-                WatermarkService._apply_to_page(
-                    page=page,
-                    text=text,
-                )
+            w_docs = {}
+            try:
+                for page in document:
+                    rect = page.rect
+                    size_key = (rect.width, rect.height)
+                    if size_key not in w_docs:
+                        w_docs[size_key] = WatermarkService._create_watermark_pdf(
+                            text=text,
+                            rect=rect,
+                        )
 
-            return document.tobytes(
-                garbage=4,
-                deflate=True,
-            )
+                    w_doc = w_docs[size_key]
+                    page.show_pdf_page(rect, w_doc, 0, overlay=True)
+
+                return document.tobytes(
+                    garbage=4,
+                    deflate=True,
+                )
+            finally:
+                for w_doc in w_docs.values():
+                    w_doc.close()
 
         finally:
             document.close()
-
-    @staticmethod
-    def _apply_to_page(page: fitz.Page, text: str) -> None:
-        rect = page.rect
-        w_doc = WatermarkService._create_watermark_pdf(text, rect)
-        try:
-            page.show_pdf_page(rect, w_doc, 0, overlay=True)
-        finally:
-            w_doc.close()
 
     @staticmethod
     def _create_watermark_pdf(text: str, rect: fitz.Rect) -> fitz.Document:
@@ -82,6 +87,4 @@ class WatermarkService:
             overlay=True,
         )
         
-        watermark_bytes = doc.tobytes(clean=True, garbage=3, deflate=True)
-        doc.close()
-        return fitz.open(stream=watermark_bytes, filetype="pdf")
+        return doc
