@@ -1,5 +1,6 @@
-fastapi
+fastapi[standard]
 uvicorn[standard]
 pymupdf
 python-multipart
 pydantic-settings
+pillow

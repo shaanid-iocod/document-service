@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.api.watermark.watermark import router as watermark_router
+from app.api.v1.router import api_router
 from app.core.config import settings
 
 
@@ -24,4 +24,4 @@ async def health():
     }
 
 
-app.include_router(watermark_router)
+app.include_router(api_router)

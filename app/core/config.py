@@ -6,7 +6,6 @@ class Settings(BaseSettings):
     app_name: str = "Document Service"
     app_env: str = "local"
     api_key: str
-    max_pdf_size_mb: int = 25
 
     model_config = SettingsConfigDict(
         env_file=".env",
